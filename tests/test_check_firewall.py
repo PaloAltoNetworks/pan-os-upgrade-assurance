@@ -1087,6 +1087,11 @@ class TestCheckFirewall:
             status=CheckStatus.ERROR, reason="No ExpiryDate found for support license."
         )
 
+    def test_check_active_support_license_never_expires(self, check_firewall_mock):
+        check_firewall_mock._node.get_support_license.return_value = {"support_expiry_date": "Never"}
+
+        assert check_firewall_mock.check_active_support_license() == CheckResult(status=CheckStatus.SUCCESS)
+
     def test_check_active_support_license_expired(self, check_firewall_mock):
         check_firewall_mock._node.get_support_license.return_value = {"support_expiry_date": "June 06, 2023"}
 
