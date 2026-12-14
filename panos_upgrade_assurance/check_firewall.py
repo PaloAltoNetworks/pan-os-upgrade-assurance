@@ -381,12 +381,16 @@ class CheckFirewall:
             result.status = CheckStatus.ERROR
             return result
 
-        if not support_license.get("support_expiry_date"):  # if None or empty string
+        expiry_date = support_license.get("support_expiry_date")
+        if not expiry_date:
             result.reason = "No ExpiryDate found for support license."
             result.status = CheckStatus.ERROR
             return result
 
-        dt_expiry = datetime.strptime(support_license["support_expiry_date"], "%B %d, %Y")
+        if expiry_date == "Never":
+            return CheckResult(status=CheckStatus.SUCCESS)
+
+        dt_expiry = datetime.strptime(expiry_date, "%B %d, %Y")
         dt_today = datetime.now()
 
         if dt_expiry < dt_today:
